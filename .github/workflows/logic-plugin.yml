@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DFB_BUILD_TESTS=ON
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DWAGITA_BUILD_TESTS=ON
 
       - name: DSP-tests
         run: |
@@ -29,29 +29,29 @@ jobs:
 
       - name: Ad-hoc signeren
         run: |
-          ART="build/FamousBlendSplitter_artefacts/Release"
-          codesign --force --deep --sign - "$ART/AU/Famous Blend Splitter.component"
-          codesign --force --deep --sign - "$ART/VST3/Famous Blend Splitter.vst3"
+          ART="build/WagitaSplitter_artefacts/Release"
+          codesign --force --deep --sign - "$ART/AU/Wagita Splitter.component"
+          codesign --force --deep --sign - "$ART/VST3/Wagita Splitter.vst3"
 
       - name: Validatie met auval (de test die Logic Pro zelf ook doet)
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/FamousBlendSplitter_artefacts/Release/AU/Famous Blend Splitter.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/WagitaSplitter_artefacts/Release/AU/Wagita Splitter.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
-          auval -a | grep -i "Famous Blend" || true
-          auval -v aufx Fbsp Fmbl
+          auval -a | grep -i "Wagita" || true
+          auval -v aufx Wgsp Wgta
 
       - name: Inpakken
         run: |
-          ART="build/FamousBlendSplitter_artefacts/Release"
-          OUT="FamousBlendSplitter"
+          ART="build/WagitaSplitter_artefacts/Release"
+          OUT="WagitaSplitter"
           mkdir -p "$OUT"
-          ditto "$ART/AU/Famous Blend Splitter.component" "$OUT/Famous Blend Splitter.component"
-          ditto "$ART/VST3/Famous Blend Splitter.vst3" "$OUT/Famous Blend Splitter.vst3"
+          ditto "$ART/AU/Wagita Splitter.component" "$OUT/Wagita Splitter.component"
+          ditto "$ART/VST3/Wagita Splitter.vst3" "$OUT/Wagita Splitter.vst3"
           cp INSTALLEREN.txt "$OUT/"
-          ditto -c -k --keepParent "$OUT" FamousBlendSplitter-macOS.zip
+          ditto -c -k --keepParent "$OUT" WagitaSplitter-macOS.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FamousBlendSplitter-macOS
-          path: logic-plugin/FamousBlendSplitter-macOS.zip
+          name: WagitaSplitter-macOS
+          path: logic-plugin/WagitaSplitter-macOS.zip

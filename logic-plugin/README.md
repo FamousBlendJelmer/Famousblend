@@ -1,4 +1,4 @@
-# Famous Blend Splitter — Audio Unit voor Logic Pro
+# Wagita Splitter — Audio Unit voor Logic Pro
 
 Mono erin, stereo eruit: het spectrum wordt in banden verdeeld die **om en om naar links en
 rechts** gaan. Met de standaardinstelling (1 halve toon) gaat bijvoorbeeld A naar links,
@@ -6,7 +6,7 @@ A# naar rechts, B naar links, enzovoort.
 
 Formaten: **AU** (Logic Pro, GarageBand, MainStage), **VST3** en een losse **Standalone**-app.
 
-![Famous Blend Splitter](docs/screenshot.png)
+![Wagita Splitter](docs/screenshot.png)
 
 ## Bediening
 
@@ -21,7 +21,7 @@ Formaten: **AU** (Logic Pro, GarageBand, MainStage), **VST3** en een losse **Sta
 
 De stapgrootte is in Hz-modus in te stellen van **1 Hz tot 5000 Hz** (GROF + FIJN). Het
 grote getal in het scherm laat de totale stap zien. De balk bovenin laat zien welke
-frequenties naar links (amber) en welke naar rechts (rood) gaan.
+frequenties naar links (goud) en welke naar rechts (blauw) gaan.
 
 Alle knoppen zijn te automatiseren in Logic en worden met het project opgeslagen.
 Dubbelklik op een knop zet hem terug naar de standaardwaarde.
@@ -46,7 +46,7 @@ Dubbelklik op een knop zet hem terug naar de standaardwaarde.
 Logic Pro-plug-ins moeten op een Mac gebouwd worden. GitHub doet dat automatisch:
 
 1. Ga in de repo naar **Actions → "Logic Pro plug-in (macOS build)"**.
-2. Open de laatste groene run en download onderaan **FamousBlendSplitter-macOS**.
+2. Open de laatste groene run en download onderaan **WagitaSplitter-macOS**.
 3. Volg `INSTALLEREN.txt` uit de zip.
 
 De build draait eerst de DSP-tests en daarna Apple's `auval`-test. `auval` is dezelfde
@@ -58,11 +58,11 @@ Vereist: Xcode (of de Command Line Tools) en CMake (`brew install cmake`).
 
 ```bash
 cd logic-plugin
-cmake -B build -DCMAKE_BUILD_TYPE=Release -DFB_BUILD_TESTS=ON   # downloadt JUCE 8 automatisch
+cmake -B build -DCMAKE_BUILD_TYPE=Release -DWAGITA_BUILD_TESTS=ON   # downloadt JUCE 8 automatisch
 cmake --build build --config Release -j
 ./build/SplitterTests_artefacts/Release/SplitterTests            # DSP-tests
-cp -R "build/FamousBlendSplitter_artefacts/Release/AU/Famous Blend Splitter.component" ~/Library/Audio/Plug-Ins/Components/
-auval -v aufx Fbsp Fmbl                                          # moet eindigen met "AU VALIDATION SUCCEEDED"
+cp -R "build/WagitaSplitter_artefacts/Release/AU/Wagita Splitter.component" ~/Library/Audio/Plug-Ins/Components/
+auval -v aufx Wgsp Wgta                                          # moet eindigen met "AU VALIDATION SUCCEEDED"
 ```
 
 ## Code
@@ -71,10 +71,11 @@ auval -v aufx Fbsp Fmbl                                          # moet eindigen
 |---------|--------|
 | `Source/SpectralSplitter.h` | De kern: FFT, banden, links/rechts-verdeling |
 | `Source/PluginProcessor.*`  | Parameters, mono/stereo-routing, latency |
-| `Source/PluginEditor.*`     | Het scherm, in de merkkleuren |
+| `Source/PluginEditor.*`     | Het scherm, in de huisstijl van www.wagita.com |
+| `Resources/fonts/`          | Playfair Display en Open Sans (zelfde lettertypes als de site, SIL Open Font License) |
 | `Tests/SplitterTests.cpp`   | Test met sinustonen: komt elke toon aan de juiste kant uit? |
 
-Identiteit: fabrikantcode `Fmbl`, plug-incode `Fbsp`, bundle-ID `nl.famousblend.splitter`.
+Identiteit: fabrikantcode `Wgta`, plug-incode `Wgsp`, bundle-ID `com.wagita.splitter`.
 Wijzig deze niet na het uitbrengen, anders herkent Logic bestaande projecten niet meer.
 
 ## Licentie en verspreiden

@@ -4,7 +4,7 @@
 #include <juce_dsp/juce_dsp.h>
 #include "SpectralSplitter.h"
 
-// Famous Blend Splitter — mono in, stereo uit.
+// Wagita Splitter — mono in, stereo uit.
 // Het spectrum wordt in banden verdeeld: om en om naar links en naar rechts.
 // De bandbreedte ("stap") is in te stellen in halve tonen of in Hz (1 – 5000 Hz),
 // met een knop voor grote stappen (GROF) en een voor kleine stappen (FIJN).

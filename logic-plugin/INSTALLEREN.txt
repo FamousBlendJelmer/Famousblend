@@ -1,26 +1,26 @@
-FAMOUS BLEND SPLITTER — installeren in Logic Pro
-================================================
+WAGITA SPLITTER — installeren in Logic Pro
+==========================================
 
 1. Sluit Logic Pro.
 
 2. Open de Finder, kies in de menubalk  Ga > Ga naar map…  (Cmd+Shift+G)
    en plak:   ~/Library/Audio/Plug-Ins/Components
-   Sleep  "Famous Blend Splitter.component"  in die map.
+   Sleep  "Wagita Splitter.component"  in die map.
 
-   (Optioneel, voor andere DAW's: sleep "Famous Blend Splitter.vst3" naar
+   (Optioneel, voor andere DAW's: sleep "Wagita Splitter.vst3" naar
     ~/Library/Audio/Plug-Ins/VST3)
 
 3. Omdat de plug-in (nog) niet door Apple is genotariseerd, blokkeert macOS
    een gedownload bestand. Open Terminal en voer eenmalig uit:
 
-   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Famous Blend Splitter.component"
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Wagita Splitter.component"
 
 4. Start Logic Pro. Logic scant nieuwe plug-ins bij het opstarten.
    Zie je hem niet? Logic Pro > Instellingen > Plug-in-beheer, zoek
-   "Famous Blend", vink hem aan en klik "Reset & Rescan Selection".
+   "Wagita", vink hem aan en klik "Reset & Rescan Selection".
 
 5. Gebruik: klik op een lege Audio FX-sleuf van een kanaal >
-   Audio Units > Famous Blend > Famous Blend Splitter.
+   Audio Units > Wagita > Wagita Splitter.
    Op een monospoor kies je de variant "Mono → Stereo". Op een stereospoor kies je "Stereo"
    (de ingang wordt dan eerst naar mono gemengd).
 
@@ -34,7 +34,7 @@ BREEDTE       0 % = mono, 100 % = volledig links/rechts gescheiden.
 L ⇄ R         Wissel welke banden links en welke rechts klinken.
 OUTPUT        Eindvolume.
 
-De balk bovenin laat zien welke frequenties links (amber) en rechts (rood) klinken.
+De balk bovenin laat zien welke frequenties links (goud) en rechts (blauw) klinken.
 Dubbelklik op een knop om hem terug te zetten naar de standaardwaarde.
 
 Let op: de plug-in heeft ~0,17 s latency (Logic compenseert dit bij afspelen).

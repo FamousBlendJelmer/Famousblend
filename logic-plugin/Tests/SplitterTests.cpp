@@ -1,5 +1,5 @@
 // Test voor SpectralSplitter: sinustonen erin, kijken of ze aan de juiste kant uitkomen.
-// Bouwen met:  cmake -B build -DFB_BUILD_TESTS=ON && cmake --build build --target SplitterTests
+// Bouwen met:  cmake -B build -DWAGITA_BUILD_TESTS=ON && cmake --build build --target SplitterTests
 
 #include "../Source/SpectralSplitter.h"
 #include <cstdio>
