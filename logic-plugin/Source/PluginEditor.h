@@ -23,11 +23,24 @@ public:
     juce::Label* createSliderTextBox (juce::Slider&) override;
 };
 
-class WarmthEditor final : public juce::AudioProcessorEditor
+// Laat zien welke frequenties naar links en welke naar rechts gaan (20 Hz – 20 kHz, logaritmisch).
+class SpectrumMap final : public juce::Component
 {
 public:
-    explicit WarmthEditor (WarmthProcessor&);
-    ~WarmthEditor() override;
+    void setState (const SplitSettings& s, float binWidth);
+    void paint (juce::Graphics&) override;
+
+private:
+    SplitSettings settings;
+    float binWidthHz = 5.86f;
+};
+
+class SplitterEditor final : public juce::AudioProcessorEditor,
+                             private juce::Timer
+{
+public:
+    explicit SplitterEditor (SplitterProcessor&);
+    ~SplitterEditor() override;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -40,11 +53,27 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     };
 
+    void timerCallback() override;
     void setupKnob (Knob&, const juce::String& paramId, const juce::String& name);
+    void updateModeVisibility();
+    juce::String stepText() const;
+    juce::Rectangle<int> scaled (float x, float y, float w, float h) const;
 
+    SplitterProcessor& processor;
     FamousBlendLookAndFeel lookAndFeel;
     juce::Image logo;
-    std::array<Knob, 5> knobs;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WarmthEditor)
+    SpectrumMap map;
+    juce::ComboBox modeBox;
+    juce::TextButton swapButton { juce::String::fromUTF8 ("L ⇄ R wisselen") };
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> modeAttachment;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ButtonAttachment> swapAttachment;
+
+    Knob semiCoarse, semiFine, hzCoarse, hzFine, width, output;
+
+    SplitSettings lastSettings;
+    float lastBinWidth = 0.0f;
+    bool firstUpdate = true;
+
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SplitterEditor)
 };

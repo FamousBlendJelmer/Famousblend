@@ -1,9 +1,11 @@
 cmake_minimum_required(VERSION 3.22)
 
-project(FamousBlendWarmth VERSION 1.0.0)
+project(FamousBlendSplitter VERSION 1.0.0)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(FB_BUILD_TESTS "Bouw ook het testprogramma voor de DSP" OFF)
 
 # Universal binary (Apple Silicon + Intel) zodat de plug-in op elke Mac in Logic Pro draait.
 if(APPLE)
@@ -23,16 +25,16 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
-juce_add_plugin(FamousBlendWarmth
+juce_add_plugin(FamousBlendSplitter
     COMPANY_NAME "Famous Blend"
     COMPANY_WEBSITE "https://famousblend.nl"
-    BUNDLE_ID "nl.famousblend.warmth"
+    BUNDLE_ID "nl.famousblend.splitter"
     PLUGIN_MANUFACTURER_CODE Fmbl      # 4 tekens, minstens 1 hoofdletter
-    PLUGIN_CODE Fbwm
-    PRODUCT_NAME "Famous Blend Warmth"
+    PLUGIN_CODE Fbsp
+    PRODUCT_NAME "Famous Blend Splitter"
     FORMATS AU VST3 Standalone          # AU = het formaat dat Logic Pro gebruikt
     AU_MAIN_TYPE kAudioUnitType_Effect
-    VST3_CATEGORIES Fx Distortion EQ
+    VST3_CATEGORIES Fx Spatial EQ
     IS_SYNTH FALSE
     NEEDS_MIDI_INPUT FALSE
     NEEDS_MIDI_OUTPUT FALSE
@@ -40,25 +42,34 @@ juce_add_plugin(FamousBlendWarmth
     EDITOR_WANTS_KEYBOARD_FOCUS FALSE
     COPY_PLUGIN_AFTER_BUILD FALSE)
 
-juce_add_binary_data(FamousBlendWarmthData
+juce_add_binary_data(FamousBlendSplitterData
     SOURCES Resources/logo-cream-small.png)
 
-target_sources(FamousBlendWarmth PRIVATE
+target_sources(FamousBlendSplitter PRIVATE
     Source/PluginProcessor.cpp
     Source/PluginEditor.cpp)
 
-target_compile_definitions(FamousBlendWarmth PUBLIC
+target_compile_definitions(FamousBlendSplitter PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
     JUCE_VST3_CAN_REPLACE_VST2=0
     JUCE_DISPLAY_SPLASH_SCREEN=0)
 
-target_link_libraries(FamousBlendWarmth
+target_link_libraries(FamousBlendSplitter
     PRIVATE
-        FamousBlendWarmthData
+        FamousBlendSplitterData
         juce::juce_audio_utils
         juce::juce_dsp
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+if(FB_BUILD_TESTS)
+    juce_add_console_app(SplitterTests PRODUCT_NAME "SplitterTests")
+    target_sources(SplitterTests PRIVATE Tests/SplitterTests.cpp)
+    target_compile_definitions(SplitterTests PRIVATE JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0)
+    target_link_libraries(SplitterTests
+        PRIVATE juce::juce_dsp juce::juce_core
+        PUBLIC juce::juce_recommended_config_flags juce::juce_recommended_warning_flags)
+endif()

@@ -2,16 +2,17 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_dsp/juce_dsp.h>
+#include "SpectralSplitter.h"
 
-// Famous Blend Warmth — warme buis/tape-achtige saturatie met body- en air-EQ.
-//
-// Signaalketen:  in ─┬─ Body (low shelf) ─ 2x oversampled saturatie ─ Air (high shelf) ─ DC-filter ─┬─ Mix ─ Output
-//                    └──────────────────────────── dry (latency-gecompenseerd) ────────────────────┘
-class WarmthProcessor final : public juce::AudioProcessor
+// Famous Blend Splitter — mono in, stereo uit.
+// Het spectrum wordt in banden verdeeld: om en om naar links en naar rechts.
+// De bandbreedte ("stap") is in te stellen in halve tonen of in Hz (1 – 5000 Hz),
+// met een knop voor grote stappen (GROF) en een voor kleine stappen (FIJN).
+class SplitterProcessor final : public juce::AudioProcessor
 {
 public:
-    WarmthProcessor();
-    ~WarmthProcessor() override = default;
+    SplitterProcessor();
+    ~SplitterProcessor() override = default;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -26,7 +27,7 @@ public:
     bool acceptsMidi() const override { return false; }
     bool producesMidi() const override { return false; }
     bool isMidiEffect() const override { return false; }
-    double getTailLengthSeconds() const override { return 0.0; }
+    double getTailLengthSeconds() const override;
 
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
@@ -38,34 +39,29 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
+
+    // Leest de huidige knopstanden uit (veilig vanuit audio- én UI-thread).
+    SplitSettings getSettings() const noexcept;
+    float getBinWidthHz() const noexcept { return binWidthHz.load(); }
+
     juce::AudioProcessorValueTreeState apvts;
 
-    // Asymmetrische "buis"-curve: tanh met bias, zonder DC bij stilte en met eenheidsversterking rond 0.
-    static float saturate (float x) noexcept;
+    static constexpr float minStepHz = 1.0f, maxStepHz = 5000.0f, minStepSemitones = 0.1f;
 
 private:
-    using Filter = juce::dsp::ProcessorDuplicator<juce::dsp::IIR::Filter<float>, juce::dsp::IIR::Coefficients<float>>;
+    std::atomic<float>* modeParam      = nullptr;
+    std::atomic<float>* semiCoarse     = nullptr;
+    std::atomic<float>* semiFine       = nullptr;
+    std::atomic<float>* hzCoarse       = nullptr;
+    std::atomic<float>* hzFine         = nullptr;
+    std::atomic<float>* widthParam     = nullptr;
+    std::atomic<float>* swapParam      = nullptr;
+    std::atomic<float>* outputParam    = nullptr;
 
-    void updateFilters (bool force);
+    SpectralSplitter splitter;
+    juce::AudioBuffer<float> monoBuffer;
+    juce::SmoothedValue<float> outputGain;
+    std::atomic<float> binWidthHz { 5.86f };
 
-    std::atomic<float>* driveParam  = nullptr;
-    std::atomic<float>* bodyParam   = nullptr;
-    std::atomic<float>* airParam    = nullptr;
-    std::atomic<float>* mixParam    = nullptr;
-    std::atomic<float>* outputParam = nullptr;
-
-    static constexpr int maxChannels = 2;
-    juce::dsp::Oversampling<float> oversampling { maxChannels, 1,
-                                                  juce::dsp::Oversampling<float>::filterHalfBandPolyphaseIIR,
-                                                  true, true };
-
-    Filter bodyFilter, airFilter, dcBlocker;
-    juce::dsp::DryWetMixer<float> dryWet { 1024 };
-    juce::dsp::Gain<float> outputGain;
-    juce::SmoothedValue<float> driveGain, driveMakeup;
-
-    double currentSampleRate = 44100.0;
-    float lastBody = -1000.0f, lastAir = -1000.0f;
-
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (WarmthProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SplitterProcessor)
 };

@@ -17,36 +17,41 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Configure
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DFB_BUILD_TESTS=ON
+
+      - name: DSP-tests
+        run: |
+          cmake --build build --config Release --target SplitterTests -j 4
+          ./build/SplitterTests_artefacts/Release/SplitterTests
 
       - name: Build (AU + VST3, universal arm64/x86_64)
         run: cmake --build build --config Release -j 4
 
       - name: Ad-hoc signeren
         run: |
-          ART="build/FamousBlendWarmth_artefacts/Release"
-          codesign --force --deep --sign - "$ART/AU/Famous Blend Warmth.component"
-          codesign --force --deep --sign - "$ART/VST3/Famous Blend Warmth.vst3"
+          ART="build/FamousBlendSplitter_artefacts/Release"
+          codesign --force --deep --sign - "$ART/AU/Famous Blend Splitter.component"
+          codesign --force --deep --sign - "$ART/VST3/Famous Blend Splitter.vst3"
 
       - name: Validatie met auval (de test die Logic Pro zelf ook doet)
         run: |
           mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R "build/FamousBlendWarmth_artefacts/Release/AU/Famous Blend Warmth.component" ~/Library/Audio/Plug-Ins/Components/
+          cp -R "build/FamousBlendSplitter_artefacts/Release/AU/Famous Blend Splitter.component" ~/Library/Audio/Plug-Ins/Components/
           killall -9 AudioComponentRegistrar || true
           auval -a | grep -i "Famous Blend" || true
-          auval -v aufx Fbwm Fmbl
+          auval -v aufx Fbsp Fmbl
 
       - name: Inpakken
         run: |
-          ART="build/FamousBlendWarmth_artefacts/Release"
-          OUT="FamousBlendWarmth"
+          ART="build/FamousBlendSplitter_artefacts/Release"
+          OUT="FamousBlendSplitter"
           mkdir -p "$OUT"
-          ditto "$ART/AU/Famous Blend Warmth.component" "$OUT/Famous Blend Warmth.component"
-          ditto "$ART/VST3/Famous Blend Warmth.vst3" "$OUT/Famous Blend Warmth.vst3"
+          ditto "$ART/AU/Famous Blend Splitter.component" "$OUT/Famous Blend Splitter.component"
+          ditto "$ART/VST3/Famous Blend Splitter.vst3" "$OUT/Famous Blend Splitter.vst3"
           cp INSTALLEREN.txt "$OUT/"
-          ditto -c -k --keepParent "$OUT" FamousBlendWarmth-macOS.zip
+          ditto -c -k --keepParent "$OUT" FamousBlendSplitter-macOS.zip
 
       - uses: actions/upload-artifact@v4
         with:
-          name: FamousBlendWarmth-macOS
-          path: logic-plugin/FamousBlendWarmth-macOS.zip
+          name: FamousBlendSplitter-macOS
+          path: logic-plugin/FamousBlendSplitter-macOS.zip

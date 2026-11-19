@@ -1,33 +1,40 @@
-FAMOUS BLEND WARMTH — installeren in Logic Pro
-==============================================
+FAMOUS BLEND SPLITTER — installeren in Logic Pro
+================================================
 
 1. Sluit Logic Pro.
 
 2. Open de Finder, kies in de menubalk  Ga > Ga naar map…  (Cmd+Shift+G)
    en plak:   ~/Library/Audio/Plug-Ins/Components
-   Sleep  "Famous Blend Warmth.component"  in die map.
+   Sleep  "Famous Blend Splitter.component"  in die map.
 
-   (Optioneel, voor andere DAW's: sleep "Famous Blend Warmth.vst3" naar
+   (Optioneel, voor andere DAW's: sleep "Famous Blend Splitter.vst3" naar
     ~/Library/Audio/Plug-Ins/VST3)
 
 3. Omdat de plug-in (nog) niet door Apple is genotariseerd, blokkeert macOS
    een gedownload bestand. Open Terminal en voer eenmalig uit:
 
-   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Famous Blend Warmth.component"
+   xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Famous Blend Splitter.component"
 
 4. Start Logic Pro. Logic scant nieuwe plug-ins bij het opstarten.
    Zie je hem niet? Logic Pro > Instellingen > Plug-in-beheer, zoek
    "Famous Blend", vink hem aan en klik "Reset & Rescan Selection".
 
 5. Gebruik: klik op een lege Audio FX-sleuf van een kanaal >
-   Audio Units > Famous Blend > Famous Blend Warmth.
+   Audio Units > Famous Blend > Famous Blend Splitter.
+   Op een monospoor kies je de variant "Mono → Stereo". Op een stereospoor kies je "Stereo"
+   (de ingang wordt dan eerst naar mono gemengd).
 
-De knoppen
-----------
-DRIVE   0 – 24 dB   Hoe hard het signaal de warme (buis-achtige) saturatie in gaat.
-BODY    ±6 dB       Laag (150 Hz) erbij of eraf, vóór de saturatie → vollere, rondere warmte.
-AIR     -9…+6 dB    Hoog (7 kHz) na de saturatie: naar links = zachter/vintage, naar rechts = meer glans.
-MIX     0 – 100 %   Parallel mengen met het droge signaal.
-OUTPUT  -18…+6 dB   Eindvolume.
+Bediening
+---------
+STAP-EENHEID  Halve tonen (muzikaal) of Hz (vaste breedte).
+GROF          Grote stappen: 0–24 halve tonen, of 0–5000 Hz per 100 Hz.
+FIJN          Kleine stappen erbij: +0–99 cent, of +0–99 Hz per 1 Hz.
+              In Hz-modus is de stap samen 1 tot 5000 Hz.
+BREEDTE       0 % = mono, 100 % = volledig links/rechts gescheiden.
+L ⇄ R         Wissel welke banden links en welke rechts klinken.
+OUTPUT        Eindvolume.
 
-Tip: dubbelklik op een knop om hem terug te zetten naar de standaardwaarde.
+De balk bovenin laat zien welke frequenties links (amber) en rechts (rood) klinken.
+Dubbelklik op een knop om hem terug te zetten naar de standaardwaarde.
+
+Let op: de plug-in heeft ~0,17 s latency (Logic compenseert dit bij afspelen).
