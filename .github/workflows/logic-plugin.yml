@@ -1,0 +1,52 @@
+name: Logic Pro plug-in (macOS build)
+
+on:
+  push:
+    paths:
+      - "logic-plugin/**"
+      - ".github/workflows/logic-plugin.yml"
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: logic-plugin
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build (AU + VST3, universal arm64/x86_64)
+        run: cmake --build build --config Release -j 4
+
+      - name: Ad-hoc signeren
+        run: |
+          ART="build/FamousBlendWarmth_artefacts/Release"
+          codesign --force --deep --sign - "$ART/AU/Famous Blend Warmth.component"
+          codesign --force --deep --sign - "$ART/VST3/Famous Blend Warmth.vst3"
+
+      - name: Validatie met auval (de test die Logic Pro zelf ook doet)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "build/FamousBlendWarmth_artefacts/Release/AU/Famous Blend Warmth.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          auval -a | grep -i "Famous Blend" || true
+          auval -v aufx Fbwm Fmbl
+
+      - name: Inpakken
+        run: |
+          ART="build/FamousBlendWarmth_artefacts/Release"
+          OUT="FamousBlendWarmth"
+          mkdir -p "$OUT"
+          ditto "$ART/AU/Famous Blend Warmth.component" "$OUT/Famous Blend Warmth.component"
+          ditto "$ART/VST3/Famous Blend Warmth.vst3" "$OUT/Famous Blend Warmth.vst3"
+          cp INSTALLEREN.txt "$OUT/"
+          ditto -c -k --keepParent "$OUT" FamousBlendWarmth-macOS.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FamousBlendWarmth-macOS
+          path: logic-plugin/FamousBlendWarmth-macOS.zip
